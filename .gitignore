@@ -1,0 +1,12 @@
+# File sementara CodeIgniter (sesi dan log) tidak perlu masuk repository
+application/cache/sessions/*
+application/logs/*
+!application/cache/index.html
+!application/cache/sessions/index.html
+!application/logs/index.html
+*.log
+# Berkas editor / sistem
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

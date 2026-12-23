@@ -1,0 +1,199 @@
+HASIL UJI OTOMATIS — TaniLoka Inventory (CodeIgniter 3 + RBAC)
+Tanggal   : 21 Desember 2026
+Lingkungan: CodeIgniter 3.1.13 · PHP 8.3.6 (mod_php) · Apache 2.4 · MariaDB 10.11 · Linux
+            Aplikasi di subfolder dengan .htaccess (mirip tata letak Laragon).
+Catatan   : BELUM dijalankan pada Laragon/PHP 7.4.19 maupun pada hosting. Sintaks kode diperiksa untuk PHP 7.4 (73 berkas, 0 masalah).
+Perintah  : python tests/test_rbac.py <URL> --db   (mode lengkap: 161 pemeriksaan)
+            python tests/test_rbac.py <URL>        (mode HTTP saja: 147 pemeriksaan)
+Ringkasan : mode lengkap 161 lulus / 0 gagal; mode HTTP saja 147 lulus / 0 gagal.
+============================================================
+
+##### MODE LENGKAP (--db) #####
+
+== A. Tamu (belum login) dan perlindungan CSRF
+  [OK]   GET /dashboard tanpa login -> redirect ke login
+  [OK]   GET /produk tanpa login -> redirect ke login
+  [OK]   GET /kategori tanpa login -> redirect ke login
+  [OK]   GET /stok tanpa login -> redirect ke login
+  [OK]   GET /roles tanpa login -> redirect ke login
+  [OK]   GET /users tanpa login -> redirect ke login
+  [OK]   GET /profile tanpa login -> redirect ke login
+  [OK]   GET /users/create tanpa login -> redirect ke login
+  [OK]   GET /roles/access/1 tanpa login -> redirect ke login
+  [OK]   Halaman utama menampilkan form login
+  [OK]   Form login memuat token CSRF
+  [OK]   POST login tanpa token CSRF ditolak (403)
+  [OK]   POST hapus produk tanpa login -> redirect ke login
+
+== B. Login: validasi dan pesan kesalahan
+  [OK]   Email dan password kosong -> pesan validasi
+  [OK]   Format email salah -> pesan validasi
+  [OK]   Password salah -> kembali ke login
+  [OK]   Password salah -> pesan "Email atau password salah"
+  [OK]   Email tidak terdaftar -> pesan yang sama (tidak membocorkan akun)
+  [OK]   Akun nonaktif ditolak login
+  [OK]   Akun nonaktif tidak mendapat sesi
+
+== C. Administrator: login, sidebar, dashboard
+  [OK]   Login Administrator -> redirect ke dashboard
+  [OK]   ID sesi diganti setelah login (anti session fixation)
+  [OK]   Dashboard Administrator 200
+  [OK]   Sidebar Administrator berisi 7 menu
+  [OK]   Sidebar Administrator berisi Manajemen Role & Manajemen User
+  [OK]   Kartu Total Produk = 12
+  [OK]   Kartu Stok Kritis = 3
+  [OK]   Kartu Stok Habis = 2
+  [OK]   Kartu Nilai Persediaan = Rp 25.885.000 (hitung ulang dari database)
+  [OK]   Kartu Ringkasan Hak Akses (role, user, menu) tampil untuk Administrator
+  [OK]   Tabel restok memuat produk kritis dan habis
+  [OK]   Administrator boleh membuka /produk
+  [OK]   Administrator boleh membuka /kategori
+  [OK]   Administrator boleh membuka /stok
+  [OK]   Administrator boleh membuka /roles
+  [OK]   Administrator boleh membuka /users
+  [OK]   Administrator boleh membuka /profile
+  [OK]   Administrator boleh membuka /produk/create
+  [OK]   Administrator boleh membuka /users/create
+  [OK]   Administrator boleh membuka /roles/create
+  [OK]   Administrator boleh membuka /roles/access/2
+  [OK]   Administrator boleh membuka /stok/create
+  [OK]   Administrator boleh membuka /kategori/create
+  [OK]   Administrator boleh membuka /produk/edit/1
+  [OK]   Administrator boleh membuka /users/edit/2
+  [OK]   Halaman tidak ada -> 404
+
+== D. Operator: sidebar terbatas dan proteksi 403
+  [OK]   Login Operator -> redirect ke dashboard
+  [OK]   Sidebar Operator berisi 4 menu
+  [OK]   Sidebar Operator tidak memuat menu RBAC
+  [OK]   Dashboard Operator tidak menampilkan ringkasan hak akses
+  [OK]   Operator boleh membuka /dashboard
+  [OK]   Operator boleh membuka /produk
+  [OK]   Operator boleh membuka /stok
+  [OK]   Operator boleh membuka /profile
+  [OK]   Operator boleh membuka /stok/create
+  [OK]   Operator membuka /users -> 403
+  [OK]   Operator membuka /roles -> 403
+  [OK]   Operator membuka /kategori -> 403
+  [OK]   Operator membuka /roles/access/1 -> 403
+  [OK]   Operator membuka /users/create -> 403
+  [OK]   Operator membuka /users/edit/1 -> 403
+  [OK]   Operator membuka /roles/create -> 403
+  [OK]   Operator membuka /kategori/create -> 403
+  [OK]   Halaman 403 menyebut role dan segmen URL
+  [OK]   Halaman 403 tetap menampilkan sidebar 4 menu
+  [OK]   Operator membuka /produk/create (aksi khusus Administrator) -> 403
+  [OK]   Operator membuka /produk/edit/1 (aksi khusus Administrator) -> 403
+  [OK]   Operator POST /produk/delete/1 -> 403
+  [OK]   Operator POST /produk/store -> 403
+  [OK]   Operator POST /produk/update/1 -> 403
+  [OK]   Operator POST /kategori/delete/1 -> 403
+  [OK]   Operator POST /users/delete/1 -> 403
+  [OK]   Operator POST /roles/delete/2 -> 403
+  [OK]   Operator POST /roles/save_access/2 -> 403
+  [OK]   Produk 1 tetap ada setelah percobaan hapus oleh Operator
+  [OK]   Daftar produk Operator tanpa tombol Tambah/Ubah/Hapus
+  [OK]   Daftar produk Operator memuat tombol Catat Stok
+  [OK]   Daftar produk Administrator memuat tombol Tambah/Ubah/Hapus
+
+== E. Data Produk: CRUD, validasi, filter, paginasi
+  [OK]   SKU ganda ditolak
+  [OK]   Nama pendek, harga negatif, stok minimum non-angka ditolak
+  [OK]   Kategori tidak valid ditolak
+  [OK]   Satuan di luar daftar ditolak
+  [OK]   Tambah produk valid -> redirect ke daftar
+  [OK]   Pesan sukses tampil setelah tambah produk
+  [OK]   SKU disimpan huruf besar (UJI-001)
+  [OK]   Stok awal 12 tersimpan di tabel products
+  [OK]   Stok awal otomatis tercatat sebagai mutasi "masuk"
+  [OK]   Ubah produk -> redirect
+  [OK]   Harga produk berubah menjadi 60000
+  [OK]   Stok tidak berubah lewat form ubah produk
+  [OK]   Pencarian "urea" hanya memuat Pupuk Urea
+  [OK]   Filter status Kritis -> tepat 3 produk (PPK-002, PST-001, ALT-002)
+  [OK]   Filter status Habis -> tepat 2 produk (BNH-001, PST-003)
+  [OK]   Filter kategori Pestisida -> tepat 3 produk
+  [OK]   Paginasi: halaman 1 berisi 10 baris, halaman 2 sisanya
+  [OK]   Pagination tampil di halaman produk
+  [OK]   Input berisi <script> disimpan tetapi tampil ter-escape (anti XSS)
+  [OK]   Hapus produk -> redirect
+  [OK]   Produk dan riwayat stoknya terhapus (cascade)
+
+== F. Mutasi Stok (Operator): masuk, keluar, koreksi, validasi
+  [OK]   Keluar melebihi stok ditolak
+  [OK]   Stok tidak berubah setelah penolakan
+  [OK]   Jumlah 0 untuk mutasi masuk ditolak
+  [OK]   Jenis mutasi di luar daftar ditolak
+  [OK]   Mutasi masuk 7 -> redirect ke riwayat
+  [OK]   Pesan sukses menyebut stok baru
+  [OK]   Stok akhir produk 1 = 20 setelah masuk, keluar, koreksi
+  [OK]   Koreksi tercatat dengan qty_change, stok sebelum/sesudah, dan petugas Operator
+  [OK]   Integritas: stok setiap produk = jumlah seluruh qty_change riwayatnya
+  [OK]   Riwayat stok memuat catatan uji dan petugas
+  [OK]   Filter jenis Koreksi hanya memuat koreksi
+  [OK]   Halaman riwayat memakai paginasi (37+ baris)
+
+== G. Role dan matriks hak akses (Administrator)
+  [OK]   Nama role ganda ditolak
+  [OK]   Tambah role Supervisor -> redirect ke halaman atur akses
+  [OK]   Simpan hak akses Supervisor -> redirect
+  [OK]   Supervisor memiliki 3 menu di role_access_menu
+  [OK]   Tambah user Supervisor
+  [OK]   Supervisor login dan sidebar berisi 3 menu
+  [OK]   Supervisor ditolak membuka /stok (menu belum diberikan)
+  [OK]   Setelah Administrator menambah menu Mutasi Stok, sidebar Supervisor langsung 4 menu
+  [OK]   Supervisor kini boleh membuka /stok tanpa login ulang
+  [OK]   Hapus role yang masih dipakai user ditolak
+  [OK]   Role Administrator tidak dapat dihapus
+  [OK]   Mengosongkan hak akses Administrator tetap menyisakan dashboard, roles, users
+  [OK]   Hak akses Administrator dipulihkan ke 7 menu
+  [OK]   Operator yang sedang login langsung ditolak /stok setelah hak aksesnya dicabut
+  [OK]   Sidebar Operator langsung berkurang menjadi 3 menu
+  [OK]   Hak akses Operator dipulihkan (4 menu)
+  [OK]   Ubah nama role Operator
+
+== H. Manajemen User
+  [OK]   Email ganda ditolak
+  [OK]   Konfirmasi password tidak sama ditolak
+  [OK]   Password kurang dari 6 karakter ditolak
+  [OK]   Tambah user valid
+  [OK]   Password tersimpan sebagai hash Bcrypt ($2y$)
+  [OK]   User baru dapat login
+  [OK]   Ubah user tanpa isi password tidak mengganti password
+  [OK]   Sesi user yang sama masih aktif
+  [OK]   User yang dinonaktifkan saat sedang login langsung dikeluarkan
+  [OK]   Pesan penonaktifan tampil di halaman login
+  [OK]   User nonaktif tidak bisa login lagi
+  [OK]   Hapus user tanpa riwayat stok berhasil
+  [OK]   Hapus user yang punya riwayat stok ditolak (disarankan nonaktifkan)
+  [OK]   Administrator tidak dapat menghapus akunnya sendiri
+  [OK]   Percobaan mengubah role akun sendiri diabaikan
+  [OK]   Role Supervisor dapat dihapus setelah user-nya dihapus
+
+== I. Kategori
+  [OK]   Nama kategori ganda ditolak
+  [OK]   Tambah kategori
+  [OK]   Hapus kategori yang masih dipakai produk ditolak
+  [OK]   Hapus kategori kosong berhasil
+
+== J. Profil Saya dan ganti password
+  [OK]   Operator mengubah nama profil
+  [OK]   Ganti password dengan password lama salah ditolak
+  [OK]   Konfirmasi password baru tidak sama ditolak
+  [OK]   Ganti password berhasil
+  [OK]   Login dengan password baru berhasil
+  [OK]   Password lama tidak berlaku lagi
+  [OK]   Password dikembalikan ke operator123
+
+== K. Logout
+  [OK]   Logout -> redirect ke login
+  [OK]   Setelah logout, /dashboard kembali diarahkan ke login (uji 7.2.1)
+  [OK]   Setelah logout, /stok juga diarahkan ke login
+
+== L. Kebersihan keluaran: tidak ada galat/peringatan PHP di semua halaman
+  [OK]   Semua 31 halaman Administrator dan Operator bersih dari galat PHP / database
+  [OK]   Tidak ada resource Argon yang hilang (CSS, JS, ikon) -> 200
+  [OK]   Folder application dan system tidak dapat diakses langsung dari browser
+
+============================================================
+HASIL: 161 lulus, 0 gagal, total 161
